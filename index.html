@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BUDDY — Coffee Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1B3FD6;
+  --blue-dark:#1533AE;
+  --blue-tint:#EAEEFC;
+  --cream:#FAF6ED;
+  --card:#FFFDF8;
+  --line:#EAE3D3;
+  --ink:#15171E;
+  --muted:#6E7280;
+  --green:#DCF5E3;
+  --green-ink:#1B7A3D;
+  --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:#E9E4D8;
+  font-family:'Plus Jakarta Sans',-apple-system,sans-serif;
+  color:var(--ink);
+  display:flex;justify-content:center;
+}
+.phone{
+  width:100%;max-width:430px;height:100dvh;
+  background:var(--cream);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.screen{display:none;flex:1;flex-direction:column;overflow-y:auto;padding-bottom:90px}
+.screen.active{display:flex}
+.screen.no-nav{padding-bottom:0}
+.pad{padding:20px}
+.logo{color:var(--blue);font-weight:800;font-size:15px;letter-spacing:1.5px}
+
+/* buttons */
+.btn{display:block;width:100%;padding:15px;border:none;border-radius:14px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:.2s}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:active{background:var(--blue-dark)}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.btn-outline{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.blue-card{background:var(--blue);color:#fff;border-radius:18px;padding:20px}
+
+/* ---------- WELCOME ---------- */
+#welcome{background:var(--blue);color:#fff;justify-content:space-between;padding:60px 28px 40px;text-align:center}
+.welcome-cup{font-size:110px;line-height:1;margin-bottom:24px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.12))}
+.welcome-brand{font-size:34px;font-weight:800;letter-spacing:6px}
+.welcome-sub{font-size:13px;letter-spacing:4px;font-weight:600;opacity:.85;margin-top:6px}
+.welcome-tag{font-size:20px;font-weight:700;line-height:1.5;margin-top:36px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:28px}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}
+.dot.on{background:#fff;width:18px;border-radius:3px}
+
+/* ---------- ONBOARDING ---------- */
+.ob-illus{flex:1;display:flex;align-items:center;justify-content:center;font-size:120px}
+.ob-title{font-size:26px;font-weight:800;color:var(--blue);text-align:center;line-height:1.25}
+.ob-text{font-size:14px;color:var(--muted);text-align:center;margin:10px 24px 26px;line-height:1.5}
+.ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
+.ob-dots .dot{background:#D8D2C2}
+.ob-dots .dot.on{background:var(--blue)}
+
+/* ---------- SUBSCRIPTION ---------- */
+.step-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.h1{font-size:24px;font-weight:800;line-height:1.2}
+.sub{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.benefit{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:14px;font-weight:600}
+.benefit span:first-child{font-size:18px}
+.toggle{display:flex;gap:8px;background:#F1ECDF;border-radius:12px;padding:4px;margin:18px 0}
+.toggle button{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;font-family:inherit;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+.toggle button.on{background:var(--blue);color:#fff}
+.save-pill{background:var(--green);color:var(--green-ink);font-size:10px;font-weight:800;padding:2px 7px;border-radius:8px;margin-left:6px}
+.plan{border:2px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;cursor:pointer;background:var(--card);position:relative}
+.plan.on{border-color:var(--blue);background:#F4F6FE}
+.plan-name{font-weight:800;font-size:15px;color:var(--blue)}
+.plan-cycle{font-size:11px;color:var(--muted);font-weight:600}
+.plan-price{font-size:24px;font-weight:800;margin:4px 0 10px}
+.plan-price small{font-size:12px;color:var(--muted);font-weight:600}
+.plan-feat{font-size:12px;color:#3C4048;padding:3px 0;font-weight:500}
+.plan-feat::before{content:"✓";color:var(--blue);font-weight:800;margin-right:8px}
+.best{position:absolute;top:-9px;right:14px;background:var(--green);color:var(--green-ink);font-size:10px;font-weight:800;padding:3px 9px;border-radius:8px}
+.pay-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card);cursor:pointer;font-weight:700;font-size:14px}
+.pay-row.on{border-color:var(--blue);background:#F4F6FE}
+.radio{width:18px;height:18px;border-radius:50%;border:2px solid #C9C3B2}
+.pay-row.on .radio{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 3px #F4F6FE}
+.summary{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:20px}
+.summary .row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0}
+.summary .row.total{font-weight:800;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+
+/* success */
+#success{align-items:center;text-align:center;justify-content:center;padding:40px 28px}
+.success-cup{font-size:100px;margin-bottom:16px}
+.points-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:100%;margin:24px 0}
+.points-num{font-size:30px;font-weight:800;color:var(--blue)}
+
+/* ---------- MAIN APP ---------- */
+.app-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 8px}
+.app-head h2{font-size:22px;font-weight:800}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--blue-tint);display:flex;align-items:center;justify-content:center;font-size:20px}
+.points-card{background:var(--blue);color:#fff;border-radius:18px;padding:18px 20px;margin:8px 20px 16px}
+.points-card .lbl{font-size:12px;opacity:.85;font-weight:600}
+.points-card .big{font-size:32px;font-weight:800;margin:2px 0}
+.points-card .big small{font-size:14px;font-weight:600;opacity:.85}
+.points-card .valid{font-size:11px;opacity:.75}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:4px 20px 10px}
+.sec-head h3{font-size:15px;font-weight:800}
+.sec-head a{font-size:12px;color:var(--blue);font-weight:700;text-decoration:none;cursor:pointer}
+.benefit-card{display:flex;align-items:center;gap:14px;margin:0 20px 16px}
+.benefit-card .em{font-size:40px}
+.pill{display:inline-block;background:var(--blue);color:#fff;font-size:11px;font-weight:700;padding:6px 12px;border-radius:9px;margin-top:8px;cursor:pointer}
+.level-strip{margin:0 20px 16px;display:flex;align-items:center;gap:14px;cursor:pointer}
+.level-cup{font-size:44px}
+.xp-track{height:7px;background:#E7E1D1;border-radius:4px;margin-top:8px;overflow:hidden}
+.xp-fill{height:100%;width:78%;background:var(--blue);border-radius:4px}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:0 20px 16px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.mini-cafe{min-width:118px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.mini-cafe .em{font-size:34px}
+.mini-cafe .nm{font-size:12px;font-weight:700;margin-top:6px}
+.mini-cafe .dist{font-size:11px;color:var(--muted)}
+.feed-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.feed-item:last-child{border:none}
+
+/* discover */
+.search{margin:6px 20px 14px;display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.search input{border:none;background:none;font-family:inherit;font-size:14px;flex:1;outline:none;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 20px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:8px 15px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px 20px}
+.cat-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px;cursor:pointer}
+.cat-card .nm{font-weight:800;font-size:14px;line-height:1.25;min-height:36px}
+.cat-card .em{font-size:52px;text-align:center;padding:12px 0 4px}
+.cafe-row{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 20px 12px;align-items:center}
+.cafe-row .em{font-size:38px}
+.cafe-row .nm{font-weight:800;font-size:14px}
+.cafe-row .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.cafe-row .pts{margin-left:auto;color:var(--blue);font-weight:800;font-size:13px;white-space:nowrap}
+
+/* redeem */
+.qr-card{background:var(--blue);border-radius:20px;margin:8px 20px 20px;padding:22px;text-align:center;color:#fff}
+.qr-card h3{font-size:18px;font-weight:800}
+.qr-card p{font-size:12px;opacity:.8;margin:4px 0 16px}
+.qr-box{background:#fff;border-radius:14px;width:190px;height:190px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.offer{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 20px 10px}
+.offer .em{font-size:28px}
+.offer .nm{font-weight:700;font-size:14px;flex:1}
+.offer .pts{color:var(--blue);font-weight:800;font-size:14px}
+.offer .pts small{font-weight:600;color:var(--muted);font-size:11px}
+.offer button{background:var(--blue);color:#fff;border:none;font-family:inherit;font-weight:700;font-size:11px;padding:8px 14px;border-radius:9px;cursor:pointer}
+
+/* social */
+.seg{display:flex;gap:8px;padding:0 20px 16px}
+.seg button{padding:9px 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);font-family:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.person{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 20px 12px;align-items:center}
+.person .av{width:46px;height:46px;border-radius:50%;background:var(--blue-tint);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.person .nm{font-weight:800;font-size:14px}
+.person .nm .ver{color:var(--blue);font-size:12px}
+.person .role{font-size:12px;color:var(--muted)}
+.person .loc{font-size:12px;color:var(--muted)}
+.avail{font-size:10px;font-weight:800;padding:5px 10px;border-radius:8px;background:var(--blue);color:#fff;white-space:nowrap}
+.avail.later{background:var(--blue-tint);color:var(--blue)}
+.club{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 20px 10px}
+.club .em{font-size:24px}
+.club .nm{font-weight:800;font-size:14px}
+.club .mem{font-size:11px;color:var(--muted)}
+.club button{margin-left:auto;background:var(--blue-tint);color:var(--blue);border:none;font-family:inherit;font-weight:800;font-size:11px;padding:8px 14px;border-radius:9px;cursor:pointer}
+
+/* profile */
+.prof-top{display:flex;align-items:center;gap:16px;padding:8px 20px 18px}
+.prof-av{width:64px;height:64px;border-radius:50%;background:var(--blue-tint);display:flex;align-items:center;justify-content:center;font-size:34px}
+.prof-nm{font-size:20px;font-weight:800}
+.prof-nm .ver{color:var(--blue);font-size:15px}
+.prof-sub{font-size:12px;color:var(--muted)}
+.stats{display:flex;margin:0 20px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 0}
+.stat{flex:1;text-align:center;border-right:1px solid var(--line)}
+.stat:last-child{border:none}
+.stat .v{font-size:20px;font-weight:800}
+.stat .l{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px}
+.streak-card{background:var(--blue);color:#fff;border-radius:16px;margin:0 20px 16px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between}
+.streak-card .t{font-size:11px;font-weight:700;opacity:.8}
+.streak-card .v{font-size:19px;font-weight:800;margin-top:2px}
+.streak-card .s{font-size:11px;opacity:.75}
+.menu{margin:0 20px 20px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border:none;background:none;border-bottom:1px solid var(--line);font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.menu button:last-child{border:none}
+.menu button .arrow{margin-left:auto;color:#B9B2A0}
+.menu button .note{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600}
+
+/* badges & level */
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:10px 24px 24px}
+.badge-it{text-align:center}
+.badge-circ{width:76px;height:76px;border-radius:50%;border:2px solid var(--blue);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:34px;background:var(--card)}
+.badge-circ.locked{border-color:#D5CFBE;filter:grayscale(1);opacity:.5}
+.badge-nm{font-size:11px;font-weight:700}
+.back-head{display:flex;align-items:center;gap:12px;padding:18px 20px 8px}
+.back-head button{border:none;background:none;font-size:20px;cursor:pointer;color:var(--ink)}
+.back-head h2{font-size:18px;font-weight:800}
+.level-hero{text-align:center;padding:10px 24px 20px}
+.level-hero .lv{color:var(--blue);font-weight:800;font-size:14px}
+.level-hero .nm{font-size:24px;font-weight:800;color:var(--blue)}
+.level-hero .cup{font-size:96px;padding:14px 0}
+.level-hero .xp{font-size:13px;font-weight:700}
+.earn{margin:0 20px 20px}
+.earn .row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px;font-weight:600}
+.earn .row:last-child{border:none}
+.earn .row b{color:var(--blue)}
+
+/* nav */
+.nav{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 4px calc(10px + env(safe-area-inset-bottom))}
+.nav button{flex:1;border:none;background:none;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#A9A28E}
+.nav button .ic{font-size:20px}
+.nav button.on{color:var(--blue)}
+.nav.hidden{display:none}
+
+/* toast */
+.toast{position:absolute;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ===== WELCOME ===== -->
+  <div id="welcome" class="screen active no-nav">
+    <div>
+      <div class="welcome-cup">☕</div>
+      <div class="welcome-brand">BUDDY</div>
+      <div class="welcome-sub">COFFEE CLUB</div>
+      <div class="welcome-tag">Your coffee.<br>Your people.<br>Your community.</div>
+    </div>
+    <div>
+      <button class="btn" style="background:#fff;color:var(--blue);margin-bottom:12px" onclick="go('ob0')">Get Started</button>
+      <button class="btn btn-ghost" onclick="go('ob0')">Log In</button>
+      <div class="dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== ONBOARDING ===== -->
+  <div id="ob0" class="screen no-nav">
+    <div class="pad"><span class="logo">BUDDY</span></div>
+    <div class="ob-illus">🫂</div>
+    <div class="ob-title">Coffee is<br>better together</div>
+    <div class="ob-text">Discover cafés and save on every drink.</div>
+    <div class="ob-dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="pad" style="padding-top:0"><button class="btn btn-blue" onclick="go('ob1')">Next</button></div>
+  </div>
+
+  <div id="ob1" class="screen no-nav">
+    <div class="pad"><span class="logo">BUDDY</span></div>
+    <div class="ob-illus">🧑‍🤝‍🧑</div>
+    <div class="ob-title">Meet people<br>through coffee</div>
+    <div class="ob-text">Networking, fitness, study and friendships.</div>
+    <div class="ob-dots"><div class="dot"></div><div class="dot on"></div><div class="dot"></div></div>
+    <div class="pad" style="padding-top:0"><button class="btn btn-blue" onclick="go('ob2')">Next</button></div>
+  </div>
+
+  <div id="ob2" class="screen no-nav">
+    <div class="pad"><span class="logo">BUDDY</span></div>
+    <div class="ob-illus">🏆</div>
+    <div class="ob-title">Level up<br>every sip</div>
+    <div class="ob-text">Earn XP, unlock badges and become a Buddy Legend.</div>
+    <div class="ob-dots"><div class="dot"></div><div class="dot"></div><div class="dot on"></div></div>
+    <div class="pad" style="padding-top:0"><button class="btn btn-blue" onclick="go('sub1')">Let's go!</button></div>
+  </div>
+
+  <!-- ===== SUBSCRIPTION STEP 1 ===== -->
+  <div id="sub1" class="screen no-nav">
+    <div class="pad">
+      <div class="step-label">Step 1 of 4</div>
+      <div class="h1">Choose Your<br>Membership</div>
+      <div class="sub">Subscribe to unlock Buddy Points and enjoy amazing benefits.</div>
+      <div style="text-align:center;font-size:90px;padding:22px 0">👑</div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="benefit"><span>🎁</span> Buddy Points every month</div>
+        <div class="benefit"><span>🔳</span> Redeem drinks with QR</div>
+        <div class="benefit"><span>🏷️</span> Special partner offers</div>
+        <div class="benefit"><span>👥</span> Access to communities</div>
+        <div class="benefit"><span>🎉</span> Exclusive events &amp; meetups</div>
+      </div>
+      <button class="btn btn-blue" onclick="go('sub2')">Choose a Plan</button>
+    </div>
+  </div>
+
+  <!-- ===== SUBSCRIPTION STEP 2: PLAN ===== -->
+  <div id="sub2" class="screen no-nav">
+    <div class="pad">
+      <div class="step-label">Step 2 of 4</div>
+      <div class="h1">Choose Your Plan</div>
+      <div class="sub">Pick the plan that fits your coffee lifestyle.</div>
+
+      <div class="toggle">
+        <button id="tgM" class="on" onclick="setCycle('monthly')">Monthly</button>
+        <button id="tgY" onclick="setCycle('yearly')">Yearly<span class="save-pill">Save 20%</span></button>
+      </div>
+
+      <div id="planMonthly">
+        <div class="plan on">
+          <div class="plan-name">Buddy Premium</div>
+          <div class="plan-cycle">Monthly</div>
+          <div class="plan-price">AED 19 <small>/month</small></div>
+          <div class="plan-feat">2 Free drinks every month</div>
+          <div class="plan-feat">Monthly Buddy Points</div>
+          <div class="plan-feat">Partner cafe benefits</div>
+          <div class="plan-feat">Community access</div>
+          <div class="plan-feat">QR redemption</div>
+        </div>
+      </div>
+
+      <div id="planYearly" style="display:none">
+        <div class="plan on">
+          <div class="best">BEST VALUE</div>
+          <div class="plan-name">Buddy Premium</div>
+          <div class="plan-cycle">Yearly</div>
+          <div class="plan-price">AED 199 <small>/year</small></div>
+          <div class="plan-feat">24 Free drinks per year</div>
+          <div class="plan-feat">20% more Buddy Points</div>
+          <div class="plan-feat">Priority offers &amp; events</div>
+          <div class="plan-feat">Premium badge</div>
+          <div class="plan-feat">QR redemption</div>
+        </div>
+      </div>
+
+      <button class="btn btn-blue" onclick="go('sub3')">Continue</button>
+    </div>
+  </div>
+
+  <!-- ===== SUBSCRIPTION STEP 3: PAYMENT ===== -->
+  <div id="sub3" class="screen no-nav">
+    <div class="pad">
+      <div class="step-label">Step 3 of 4</div>
+      <div class="h1">Payment</div>
+      <div class="sub">Secure and encrypted payment.</div>
+
+      <div class="summary" style="margin-top:18px">
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px">Order Summary</div>
+        <div class="row"><span id="orderName">Buddy Premium Monthly</span><span id="orderPrice">AED 19.00</span></div>
+        <div class="row total"><span>Total</span><span id="orderTotal">AED 19.00</span></div>
+      </div>
+
+      <div style="font-weight:800;font-size:13px;margin-bottom:10px">Payment Method</div>
+      <div class="pay-row" onclick="setPay(this)"><span> Pay</span><div class="radio"></div></div>
+      <div class="pay-row on" onclick="setPay(this)"><span>💳 VISA •••• 4242</span><div class="radio"></div></div>
+      <div class="pay-row" onclick="setPay(this)"><span>＋ Add New Card</span><div class="radio"></div></div>
+
+      <button class="btn btn-blue" style="margin-top:16px" onclick="go('success')">Pay Now</button>
+      <div style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px">You can cancel anytime.</div>
+    </div>
+  </div>
+
+  <!-- ===== SUBSCRIPTION STEP 4: SUCCESS ===== -->
+  <div id="success" class="screen no-nav">
+    <div class="pad" style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="success-cup">☕✨</div>
+      <div class="h1" style="color:var(--blue)">Subscription<br>Successful!</div>
+      <div class="sub">Welcome to Buddy Premium.<br>Your subscription is active.</div>
+      <div class="points-box">
+        <div style="font-size:12px;color:var(--muted);font-weight:700">Buddy Points Added</div>
+        <div class="points-num">2,000 <span style="font-size:14px">pts</span></div>
+        <div style="font-size:11px;color:var(--muted)">Valid until 18 Jun 2027</div>
+      </div>
+      <button class="btn btn-blue" onclick="enterApp()">Go to App</button>
+    </div>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <div id="home" class="screen">
+    <div class="app-head">
+      <div><div style="font-size:13px;color:var(--muted);font-weight:600">Good morning,</div><h2>Alex ☀️</h2></div>
+      <div class="avatar">🧑</div>
+    </div>
+
+    <div class="points-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="lbl">Your Points</div>
+          <div class="big"><span id="ptsHome">2,000</span> <small>pts</small></div>
+          <div class="valid">Valid until 18 Jun 2027</div>
+        </div>
+        <div style="font-size:26px">👑</div>
+      </div>
+      <div class="pill" onclick="nav('redeem')">View Details</div>
+    </div>
+
+    <div class="sec-head"><h3>Today's Benefit</h3></div>
+    <div class="card benefit-card">
+      <div class="em">☕</div>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:14px">Free Cappuccino</div>
+        <div style="font-size:12px;color:var(--muted)">at Brew Lab</div>
+        <div class="pill" onclick="nav('redeem')">Redeem now</div>
+      </div>
+    </div>
+
+    <div class="card level-strip" onclick="go2('level')">
+      <div class="level-cup">🏆</div>
+      <div style="flex:1">
+        <div style="font-size:11px;color:var(--blue);font-weight:800">Level 14 · Coffee Explorer</div>
+        <div class="xp-track"><div class="xp-fill"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:5px;font-weight:600">2,350 / 3,000 XP · 78%</div>
+      </div>
+      <div style="color:#B9B2A0">›</div>
+    </div>
+
+    <div class="sec-head"><h3>Today's Pick</h3></div>
+    <div class="card" style="margin:0 20px 16px;display:flex;gap:14px;align-items:center">
+      <div style="font-size:38px">🧋</div>
+      <div style="flex:1">
+        <div style="font-weight:800;font-size:14px">Iced Spanish Latte</div>
+        <div style="font-size:12px;color:var(--muted)">One Life Kitchen &amp; Café</div>
+      </div>
+      <div style="color:var(--blue);font-weight:800;font-size:13px">120 pts</div>
+    </div>
+
+    <div class="sec-head"><h3>Nearby Cafés</h3><a onclick="nav('discover')">See all</a></div>
+    <div class="hscroll">
+      <div class="mini-cafe"><div class="em">🌃</div><div class="nm">Nightjar Coffee</div><div class="dist">250 m</div></div>
+      <div class="mini-cafe"><div class="em">🍵</div><div class="nm">Kava &amp; Chai</div><div class="dist">420 m</div></div>
+      <div class="mini-cafe"><div class="em">🥐</div><div class="nm">Cassette Café</div><div class="dist">650 m</div></div>
+    </div>
+
+    <div class="sec-head"><h3>Friends Activity</h3><a onclick="nav('social')">See all</a></div>
+    <div class="card" style="margin:0 20px 20px;padding:4px 16px">
+      <div class="feed-item"><div class="avatar" style="width:32px;height:32px;font-size:16px">👩</div><div><b>Sara</b> visited Nightjar Coffee <span style="color:var(--muted)">· 2h ago</span></div></div>
+      <div class="feed-item"><div class="avatar" style="width:32px;height:32px;font-size:16px">🧔</div><div><b>Omar</b> earned Photo Pro badge <span style="color:var(--muted)">· 4h ago</span></div></div>
+    </div>
+  </div>
+
+  <!-- ===== DISCOVER ===== -->
+  <div id="discover" class="screen">
+    <div class="app-head"><h2>Discover</h2><div style="font-size:20px">⚙️</div></div>
+    <div class="search">🔍 <input id="q" placeholder="Search cafés, vibes, drinks..." oninput="renderCafes()"></div>
+    <div class="chips">
+      <button class="chip on" data-c="all" onclick="setChip(this)">All</button>
+      <button class="chip" data-c="work" onclick="setChip(this)">Work Cafes</button>
+      <button class="chip" data-c="matcha" onclick="setChip(this)">Matcha</button>
+      <button class="chip" data-c="night" onclick="setChip(this)">Late Night</button>
+      <button class="chip" data-c="network" onclick="setChip(this)">Networking</button>
+      <button class="chip" data-c="cycling" onclick="setChip(this)">Cycling</button>
+    </div>
+    <div class="cat-grid" id="catGrid">
+      <div class="cat-card" onclick="pickCat('work')"><div class="nm">Work Cafes</div><div class="em">💻</div></div>
+      <div class="cat-card" onclick="pickCat('matcha')"><div class="nm">Matcha Spots</div><div class="em">🍵</div></div>
+      <div class="cat-card" onclick="pickCat('network')"><div class="nm">Networking Cafes</div><div class="em">🧑‍🤝‍🧑</div></div>
+      <div class="cat-card" onclick="pickCat('night')"><div class="nm">Late Night Coffee</div><div class="em">🌙</div></div>
+      <div class="cat-card" onclick="pickCat('cycling')"><div class="nm">Cycling Stops</div><div class="em">🚲</div></div>
+      <div class="cat-card" onclick="pickCat('hidden')"><div class="nm">Hidden Gems</div><div class="em">😼</div></div>
+    </div>
+    <div id="cafeList"></div>
+  </div>
+
+  <!-- ===== REDEEM ===== -->
+  <div id="redeem" class="screen">
+    <div class="app-head"><h2>Redeem</h2><a style="font-size:12px;color:var(--blue);font-weight:700">My Offers</a></div>
+    <div class="qr-card">
+      <h3>Scan to Redeem</h3>
+      <p>Show this QR code to the barista</p>
+      <div class="qr-box">
+        <svg width="150" height="150" viewBox="0 0 29 29" shape-rendering="crispEdges">
+          <rect width="29" height="29" fill="#fff"/>
+          <path fill="#15171E" d="M0 0h7v1H0zM10 0h2v1h-2zM14 0h1v1h-1zM17 0h3v1h-3zM22 0h7v1h-7zM0 1h1v1H0zM6 1h1v1H6zM9 1h1v1H9zM12 1h3v1h-3zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM8 2h2v1H8zM13 2h1v1h-1zM15 2h2v1h-2zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM9 3h3v1H9zM14 3h2v1h-2zM18 3h2v1h-2zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM8 4h1v1H8zM11 4h2v1h-2zM16 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1H0zM6 5h1v1H6zM9 5h2v1H9zM13 5h3v1h-3zM17 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM9 7h2v1H9zM13 7h2v1h-2zM17 7h2v1h-2zM0 8h2v1H0zM3 8h4v1H3zM8 8h3v1H8zM13 8h1v1h-1zM15 8h4v1h-4zM20 8h4v1h-4zM26 8h2v1h-2zM1 9h1v1H1zM4 9h1v1H4zM7 9h1v1H7zM10 9h2v1h-2zM14 9h1v1h-1zM17 9h1v1h-1zM19 9h3v1h-3zM24 9h1v1h-1zM27 9h1v1h-1zM0 10h2v1H0zM3 10h2v1H3zM6 10h2v1H6zM9 10h1v1H9zM12 10h3v1h-3zM16 10h2v1h-2zM20 10h1v1h-1zM23 10h2v1h-2zM26 10h1v1h-1zM2 11h1v1H2zM5 11h1v1H5zM8 11h2v1H8zM12 11h1v1h-1zM15 11h1v1h-1zM18 11h2v1h-2zM21 11h2v1h-2zM25 11h2v1h-2zM0 12h3v1H0zM4 12h3v1H4zM8 12h1v1H8zM10 12h2v1h-2zM14 12h2v1h-2zM17 12h1v1h-1zM19 12h1v1h-1zM22 12h2v1h-2zM26 12h3v1h-3zM1 13h2v1H1zM5 13h1v1H5zM7 13h1v1H7zM9 13h3v1H9zM13 13h1v1h-1zM16 13h2v1h-2zM20 13h3v1h-3zM24 13h2v1h-2zM27 13h1v1h-1zM0 14h1v1H0zM3 14h1v1H3zM6 14h4v1H6zM11 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM19 14h2v1h-2zM23 14h1v1h-1zM26 14h2v1h-2zM2 15h2v1H2zM5 15h2v1H5zM9 15h1v1H9zM12 15h2v1h-2zM15 15h3v1h-3zM19 15h1v1h-1zM22 15h1v1h-1zM24 15h4v1h-4zM0 16h2v1H0zM4 16h1v1H4zM6 16h1v1H6zM8 16h2v1H8zM11 16h2v1h-2zM14 16h1v1h-1zM17 16h2v1h-2zM20 16h3v1h-3zM25 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1H1zM3 17h2v1H3zM7 17h1v1H7zM10 17h1v1h-1zM13 17h2v1h-2zM16 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM23 17h2v1h-2zM27 17h1v1h-1zM0 18h1v1H0zM2 18h1v1H2zM5 18h2v1H5zM8 18h1v1H8zM10 18h3v1h-3zM15 18h1v1h-1zM18 18h2v1h-2zM21 18h1v1h-1zM24 18h1v1h-1zM26 18h2v1h-2zM9 19h1v1H9zM12 19h1v1h-1zM14 19h2v1h-2zM17 19h1v1h-1zM20 19h2v1h-2zM23 19h1v1h-1zM25 19h1v1h-1zM28 19h1v1h-1zM0 20h1v1H0zM2 20h4v1H2zM7 20h2v1H7zM10 20h1v1h-1zM13 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM20 20h5v1h-5zM26 20h1v1h-1zM8 21h1v1H8zM11 21h2v1h-2zM14 21h2v1h-2zM17 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h2v1h-2zM0 22h7v1H0zM8 22h2v1H8zM12 22h1v1h-1zM15 22h2v1h-2zM18 22h2v1h-2zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1H0zM6 23h1v1H6zM9 23h1v1H9zM11 23h2v1h-2zM14 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM24 23h3v1h-3zM0 24h1v1H0zM2 24h3v1H2zM6 24h1v1H6zM8 24h1v1H8zM10 24h2v1h-2zM13 24h3v1h-3zM18 24h1v1h-1zM20 24h5v1h-5zM26 24h2v1h-2zM0 25h1v1H0zM2 25h3v1H2zM6 25h1v1H6zM9 25h2v1H9zM12 25h1v1h-1zM15 25h2v1h-2zM19 25h2v1h-2zM22 25h2v1h-2zM25 25h1v1h-1zM27 25h2v1h-2zM0 26h1v1H0zM2 26h3v1H2zM6 26h1v1H6zM8 26h2v1H8zM11 26h1v1h-1zM14 26h2v1h-2zM17 26h2v1h-2zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM0 27h1v1H0zM6 27h1v1H6zM9 27h1v1H9zM12 27h3v1h-3zM16 27h1v1h-1zM18 27h2v1h-2zM22 27h1v1h-1zM24 27h2v1h-2zM28 27h1v1h-1zM0 28h7v1H0zM9 28h2v1H9zM13 28h1v1h-1zM15 28h2v1h-2zM19 28h1v1h-1zM21 28h3v1h-3zM25 28h1v1h-1zM27 28h1v1h-1z"/>
+        </svg>
+      </div>
+    </div>
+    <div class="sec-head"><h3>Available Offers</h3></div>
+    <div class="offer"><div class="em">☕</div><div class="nm">Any Coffee</div><div class="pts">120 <small>pts</small></div><button onclick="redeem(120,'Any Coffee')">Redeem</button></div>
+    <div class="offer"><div class="em">🍵</div><div class="nm">Matcha Latte</div><div class="pts">150 <small>pts</small></div><button onclick="redeem(150,'Matcha Latte')">Redeem</button></div>
+    <div class="offer"><div class="em">🧋</div><div class="nm">Iced Drink</div><div class="pts">140 <small>pts</small></div><button onclick="redeem(140,'Iced Drink')">Redeem</button></div>
+  </div>
+
+  <!-- ===== SOCIAL ===== -->
+  <div id="social" class="screen">
+    <div class="app-head"><h2>Social</h2><div style="font-size:20px">✈️</div></div>
+    <div class="seg">
+      <button class="on" onclick="segSocial(this,'coffee')">Open for Coffee</button>
+      <button onclick="segSocial(this,'friends')">Friends</button>
+      <button onclick="segSocial(this,'clubs')">Clubs</button>
+    </div>
+
+    <div id="socCoffee">
+      <div class="sec-head"><h3>Who wants coffee today?</h3></div>
+      <div class="person">
+        <div class="av">👨</div>
+        <div style="flex:1">
+          <div class="nm">Alex <span class="ver">✔</span></div>
+          <div class="role">Business &amp; Startups</div>
+          <div class="loc">📍 DIFC</div>
+        </div>
+        <div class="avail">Available Now</div>
+      </div>
+      <div class="person">
+        <div class="av">👩</div>
+        <div style="flex:1">
+          <div class="nm">Maya <span class="ver">✔</span></div>
+          <div class="role">Fitness &amp; Wellness</div>
+          <div class="loc">📍 JLT</div>
+        </div>
+        <div class="avail later">Available in 1h</div>
+      </div>
+      <div class="person">
+        <div class="av">🧔</div>
+        <div style="flex:1">
+          <div class="nm">Omar <span class="ver">✔</span></div>
+          <div class="role">Photographer</div>
+          <div class="loc">📍 Al Quoz</div>
+        </div>
+        <div class="avail">Available Now</div>
+      </div>
+      <div class="person">
+        <div class="av">👧</div>
+        <div style="flex:1">
+          <div class="nm">Leen <span class="ver">✔</span></div>
+          <div class="role">Student</div>
+          <div class="loc">📍 Dubai Hills</div>
+        </div>
+        <div class="avail later">Available in 2h</div>
+      </div>
+    </div>
+
+    <div id="socClubs" style="display:none">
+      <div class="sec-head"><h3>Clubs</h3><a>＋</a></div>
+      <div style="font-size:12px;color:var(--muted);margin:0 20px 14px">Join clubs, meet people and enjoy coffee together.</div>
+      <div class="club"><div class="em">💼</div><div><div class="nm">Coffee &amp; Business Club</div><div class="mem">1.2K members</div></div><button onclick="toast('Joined the club! ✓')">Join</button></div>
+      <div class="club"><div class="em">🏋️</div><div><div class="nm">Coffee &amp; Fitness Club</div><div class="mem">980 members</div></div><button onclick="toast('Joined the club! ✓')">Join</button></div>
+      <div class="club"><div class="em">📖</div><div><div class="nm">Coffee &amp; Study Club</div><div class="mem">1.1K members</div></div><button onclick="toast('Joined the club! ✓')">Join</button></div>
+      <div class="club"><div class="em">🚲</div><div><div class="nm">Coffee &amp; Cycling Club</div><div class="mem">760 members</div></div><button onclick="toast('Joined the club! ✓')">Join</button></div>
+      <div class="club"><div class="em">✏️</div><div><div class="nm">Coffee &amp; Creators Club</div><div class="mem">940 members</div></div><button onclick="toast('Joined the club! ✓')">Join</button></div>
+      <div class="club"><div class="em">💻</div><div><div class="nm">Remote Workers Club</div><div class="mem">1.3K members</div></div><button onclick="toast('Joined the club! ✓')">Join</button></div>
+    </div>
+
+    <div id="socFriends" style="display:none">
+      <div class="sec-head"><h3>Activity</h3></div>
+      <div class="card" style="margin:0 20px 20px;padding:4px 16px">
+        <div class="feed-item"><div class="avatar" style="width:32px;height:32px;font-size:16px">👩</div><div><b>Sara</b> visited Nightjar Coffee <span style="color:var(--muted)">· 2h</span></div></div>
+        <div class="feed-item"><div class="avatar" style="width:32px;height:32px;font-size:16px">🧔</div><div><b>Omar</b> reached Level 12 <span style="color:var(--muted)">· 4h</span></div></div>
+        <div class="feed-item"><div class="avatar" style="width:32px;height:32px;font-size:16px">👧</div><div><b>Leen</b> joined Study Club <span style="color:var(--muted)">· 6h</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE ===== -->
+  <div id="profile" class="screen">
+    <div class="app-head"><h2>Profile</h2><div style="font-size:20px">⚙️</div></div>
+    <div class="prof-top">
+      <div class="prof-av">🧑</div>
+      <div>
+        <div class="prof-nm">Alex <span class="ver">✔</span></div>
+        <div class="prof-sub">Coffee Explorer · Dubai, UAE</div>
+        <div style="display:inline-block;background:var(--blue-tint);color:var(--blue);font-size:10px;font-weight:800;padding:3px 9px;border-radius:8px;margin-top:5px">👑 Premium</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v">18</div><div class="l">This Month</div></div>
+      <div class="stat"><div class="v">24</div><div class="l">Cafés Visited</div></div>
+      <div class="stat"><div class="v">39</div><div class="l">Reviews</div></div>
+    </div>
+    <div class="streak-card">
+      <div>
+        <div class="t">My Streak</div>
+        <div class="v">🔥 12 days</div>
+        <div class="s">Keep it going!</div>
+      </div>
+      <div style="font-size:38px">🐻‍❄️</div>
+    </div>
+    <div class="menu">
+      <button onclick="toast('Buddy Premium · Renews 18 Jun 2027')">💳 My Subscription <span class="arrow">›</span></button>
+      <button onclick="toast('Share your code — you get 1,000 pts!')">🎁 Referrals <span class="note">You get 1,000 pts</span></button>
+      <button onclick="go2('badges')">🏅 My Badges <span class="note">6 / 9</span></button>
+      <button onclick="go2('level')">📈 My Level <span class="note">Level 14</span></button>
+      <button onclick="toast('Settings coming soon')">⚙️ Settings <span class="arrow">›</span></button>
+      <button onclick="toast('support@buddy.coffee')">💬 Help &amp; Support <span class="arrow">›</span></button>
+    </div>
+  </div>
+
+  <!-- ===== LEVEL ===== -->
+  <div id="level" class="screen">
+    <div class="back-head"><button onclick="go2(lastTab)">←</button><h2>Level</h2></div>
+    <div class="level-hero">
+      <div class="lv">Level 14</div>
+      <div class="nm">Coffee Explorer</div>
+      <div class="cup">🏆</div>
+      <div class="xp">2,350 / 3,000 XP</div>
+      <div class="xp-track" style="margin:10px 30px"><div class="xp-fill"></div></div>
+      <div style="font-size:12px;color:var(--muted);font-weight:600">Keep earning XP to reach the next level!</div>
+    </div>
+    <div class="card earn">
+      <div style="font-weight:800;font-size:13px;margin-bottom:6px">How to earn XP</div>
+      <div class="row"><span>🧋 Redeem a drink</span><b>+50 XP</b></div>
+      <div class="row"><span>📍 Check in at a café</span><b>+30 XP</b></div>
+      <div class="row"><span>✍️ Write a review</span><b>+40 XP</b></div>
+      <div class="row"><span>💌 Invite a friend</span><b>+100 XP</b></div>
+    </div>
+  </div>
+
+  <!-- ===== BADGES ===== -->
+  <div id="badges" class="screen">
+    <div class="back-head"><button onclick="go2('profile')">←</button><h2>Badges</h2></div>
+    <div class="badge-grid">
+      <div class="badge-it"><div class="badge-circ">🍼</div><div class="badge-nm">First Sip</div></div>
+      <div class="badge-it"><div class="badge-circ">🧋</div><div class="badge-nm">Daily Drinker</div></div>
+      <div class="badge-it"><div class="badge-circ">🍵</div><div class="badge-nm">Matcha Master</div></div>
+      <div class="badge-it"><div class="badge-circ">☕</div><div class="badge-nm">Cafe Explorer</div></div>
+      <div class="badge-it"><div class="badge-circ">🦋</div><div class="badge-nm">Social Butterfly</div></div>
+      <div class="badge-it"><div class="badge-circ">🤝</div><div class="badge-nm">Networking King</div></div>
+      <div class="badge-it"><div class="badge-circ">✍️</div><div class="badge-nm">Review Writer</div></div>
+      <div class="badge-it"><div class="badge-circ locked">🎪</div><div class="badge-nm">Event Goer</div></div>
+      <div class="badge-it"><div class="badge-circ locked">🔒</div><div class="badge-nm">Buddy Legend</div></div>
+    </div>
+  </div>
+
+  <!-- ===== NAV ===== -->
+  <div class="nav hidden" id="mainNav">
+    <button class="on" data-t="home" onclick="nav('home')"><span class="ic">🏠</span>Home</button>
+    <button data-t="discover" onclick="nav('discover')"><span class="ic">🔍</span>Discover</button>
+    <button data-t="redeem" onclick="nav('redeem')"><span class="ic">🔳</span>Redeem</button>
+    <button data-t="social" onclick="nav('social')"><span class="ic">👥</span>Social</button>
+    <button data-t="profile" onclick="nav('profile')"><span class="ic">👤</span>Profile</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+let points = 2000;
+let lastTab = 'home';
+let cat = 'all';
+
+const cafes = [
+  {n:'Nightjar Coffee', c:'work', d:'250 m', r:4.8, e:'🌃', p:'100 pts'},
+  {n:'Kava & Chai', c:'matcha', d:'420 m', r:4.9, e:'🍵', p:'150 pts'},
+  {n:'Cassette Café', c:'network', d:'650 m', r:4.6, e:'🥐', p:'80 pts'},
+  {n:'Moonbrew', c:'night', d:'480 m', r:4.7, e:'🌙', p:'120 pts'},
+  {n:'Spoke & Bean', c:'cycling', d:'300 m', r:4.5, e:'🚲', p:'90 pts'},
+  {n:'The Alley Cat', c:'hidden', d:'700 m', r:4.8, e:'😼', p:'200 pts'}
+];
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function enterApp(){
+  document.getElementById('mainNav').classList.remove('hidden');
+  nav('home');
+}
+function nav(id){
+  lastTab = id;
+  go(id);
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===id));
+}
+function go2(id){ go(id); }
+
+/* subscription */
+function setCycle(c){
+  document.getElementById('tgM').classList.toggle('on', c==='monthly');
+  document.getElementById('tgY').classList.toggle('on', c==='yearly');
+  document.getElementById('planMonthly').style.display = c==='monthly'?'block':'none';
+  document.getElementById('planYearly').style.display = c==='yearly'?'block':'none';
+  document.getElementById('orderName').textContent = c==='monthly'?'Buddy Premium Monthly':'Buddy Premium Yearly';
+  document.getElementById('orderPrice').textContent = c==='monthly'?'AED 19.00':'AED 199.00';
+  document.getElementById('orderTotal').textContent = c==='monthly'?'AED 19.00':'AED 199.00';
+}
+function setPay(el){
+  document.querySelectorAll('.pay-row').forEach(r=>r.classList.remove('on'));
+  el.classList.add('on');
+}
+
+/* discover */
+function setChip(el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  cat = el.dataset.c;
+  renderCafes();
+}
+function pickCat(c){
+  cat = c;
+  document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('on', ch.dataset.c===c));
+  renderCafes();
+  document.getElementById('cafeList').scrollIntoView({behavior:'smooth'});
+}
+function renderCafes(){
+  const q = (document.getElementById('q').value||'').toLowerCase();
+  const list = cafes.filter(c => (cat==='all'||c.c===cat) && c.n.toLowerCase().includes(q));
+  document.getElementById('catGrid').style.display = (q || cat!=='all') ? 'none' : 'grid';
+  document.getElementById('cafeList').innerHTML = (q || cat!=='all')
+    ? list.map(c=>`<div class="cafe-row"><div class="em">${c.e}</div><div><div class="nm">${c.n}</div><div class="meta">📍 ${c.d} · ⭐ ${c.r}</div></div><div class="pts">${c.p}</div></div>`).join('') || '<div style="text-align:center;color:var(--muted);font-size:13px;padding:20px">No cafés found</div>'
+    : '';
+}
+
+/* social */
+function segSocial(el, tab){
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('socCoffee').style.display = tab==='coffee'?'block':'none';
+  document.getElementById('socClubs').style.display = tab==='clubs'?'block':'none';
+  document.getElementById('socFriends').style.display = tab==='friends'?'block':'none';
+}
+
+/* redeem */
+function redeem(cost, name){
+  if(points >= cost){
+    points -= cost;
+    document.getElementById('ptsHome').textContent = points.toLocaleString();
+    toast(`✓ ${name} redeemed! −${cost} pts`);
+  } else {
+    toast('Not enough points 😅');
+  }
+}
+
+/* toast */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
